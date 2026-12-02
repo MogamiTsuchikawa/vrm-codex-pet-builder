@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { canvasToPngDataUrl, encodeCanvasToLosslessWebp } from './atlas-exporter';
 import { downloadBytes, makePetPackage, type PetPackage } from './pet-package';
-import { PetRenderer, type LoadInfo, type RenderAdjustments, DEFAULT_ADJUSTMENTS } from './pet-renderer';
+import {
+  PetRenderer,
+  type LoadInfo,
+  type MotionAssignment,
+  type MotionSource,
+  type RenderAdjustments,
+  DEFAULT_ADJUSTMENTS,
+  getBuiltinMotionOptions,
+  makeDefaultMotionAssignments,
+} from './pet-renderer';
 import { CELL_HEIGHT, CELL_WIDTH, makeManifest, slugifyPetId, STATE_SPECS, type PetState } from './pet-contract';
 import { validateAtlas, validateManifest, type ValidationResult } from './validator';
 
@@ -20,7 +29,10 @@ type Locale = 'en' | 'ja';
 type StatusKey =
   | 'drop'
   | 'loading'
+  | 'loadingMotion'
   | 'loaded'
+  | 'motionLoaded'
+  | 'motionLoadError'
   | 'loadError'
   | 'needVrm'
   | 'renderingAll'
@@ -73,6 +85,14 @@ type Translation = {
   yOffset: string;
   yaw: string;
   resetFraming: string;
+  motionTitle: string;
+  motionForState: (stateLabel: string) => string;
+  motionSourceLabels: Record<MotionSource, string>;
+  builtinMotion: string;
+  chooseBuiltinMotion: string;
+  chooseVrma: string;
+  motionLocalOnly: string;
+  clearMotion: string;
   generateTitle: string;
   generatePackage: string;
   downloadZip: string;
@@ -100,7 +120,10 @@ const TRANSLATIONS: Record<Locale, Translation> = {
     status: {
       drop: 'Drop in a VRM to begin.',
       loading: ({ fileName }) => `Loading ${fileName ?? 'VRM'} locally...`,
+      loadingMotion: ({ fileName }) => `Loading ${fileName ?? 'VRMA'} locally...`,
       loaded: 'VRM loaded. Adjust the framing, then generate the ZIP.',
+      motionLoaded: ({ fileName }) => `${fileName ?? 'VRMA'} is assigned to the selected state.`,
+      motionLoadError: ({ detail }) => detail ?? 'Could not load this VRMA. The selected state uses the manual fallback.',
       loadError: ({ detail }) => detail ?? 'Could not load this VRM.',
       needVrm: 'Load a VRM before generating a package.',
       renderingAll: 'Rendering all animation rows...',
@@ -145,6 +168,18 @@ const TRANSLATIONS: Record<Locale, Translation> = {
     yOffset: 'Y offset',
     yaw: 'Yaw',
     resetFraming: 'Reset framing',
+    motionTitle: 'Motion for state',
+    motionForState: (stateLabel) => `Selected state: ${stateLabel}`,
+    motionSourceLabels: {
+      manual: 'Manual fallback',
+      builtin: 'Built-in VRMA',
+      custom: 'Custom VRMA',
+    },
+    builtinMotion: 'Built-in motion',
+    chooseBuiltinMotion: 'Choose built-in VRMA',
+    chooseVrma: 'Assign VRMA to selected state',
+    motionLocalOnly: 'Used only for rendering. The VRMA file is not bundled into the ZIP.',
+    clearMotion: 'Use manual fallback',
     generateTitle: '4. Generate',
     generatePackage: 'Generate ZIP package',
     downloadZip: 'Download ZIP',
@@ -170,7 +205,11 @@ const TRANSLATIONS: Record<Locale, Translation> = {
     status: {
       drop: 'VRMを選択して開始します。',
       loading: ({ fileName }) => `${fileName ?? 'VRM'}をローカルで読み込み中...`,
+      loadingMotion: ({ fileName }) => `${fileName ?? 'VRMA'}をローカルで読み込み中...`,
       loaded: 'VRMを読み込みました。フレーミングを調整してからZIPを生成してください。',
+      motionLoaded: ({ fileName }) => `${fileName ?? 'VRMA'}を選択中の状態に割り当てました。`,
+      motionLoadError: ({ detail }) =>
+        detail ?? 'このVRMAを読み込めませんでした。選択中の状態は手動fallbackを使います。',
       loadError: ({ detail }) => detail ?? 'このVRMを読み込めませんでした。',
       needVrm: 'パッケージを生成する前にVRMを読み込んでください。',
       renderingAll: 'すべてのアニメーション行をレンダリング中...',
@@ -215,6 +254,18 @@ const TRANSLATIONS: Record<Locale, Translation> = {
     yOffset: 'Y位置',
     yaw: '向き',
     resetFraming: 'フレーミングをリセット',
+    motionTitle: '状態別モーション',
+    motionForState: (stateLabel) => `選択中の状態: ${stateLabel}`,
+    motionSourceLabels: {
+      manual: '手動fallback',
+      builtin: '内蔵VRMA',
+      custom: 'カスタムVRMA',
+    },
+    builtinMotion: '内蔵モーション',
+    chooseBuiltinMotion: '内蔵VRMAを選択',
+    chooseVrma: '選択中の状態にVRMAを割り当て',
+    motionLocalOnly: 'レンダリングにだけ使います。VRMAファイルはZIPに同梱されません。',
+    clearMotion: '手動fallbackを使う',
     generateTitle: '4. 生成',
     generatePackage: 'ZIPパッケージを生成',
     downloadZip: 'ZIPをダウンロード',
@@ -316,9 +367,14 @@ export default function App() {
     phase: 'idle',
     key: 'drop',
   });
+  const [motionAssignments, setMotionAssignments] =
+    useState<Record<PetState, MotionAssignment>>(makeDefaultMotionAssignments);
 
   const manifestPreview = useMemo(() => makeManifest(config), [config]);
+  const builtinMotionOptions = useMemo(() => getBuiltinMotionOptions(), []);
   const statusMessage = resolveStatusMessage(t, status);
+  const selectedMotion = motionAssignments[selectedState];
+  const selectedBuiltinMotionId = selectedMotion.source === 'builtin' ? selectedMotion.motionId ?? '' : '';
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -329,6 +385,11 @@ export default function App() {
     if (!canvasRef.current) return undefined;
     const renderer = new PetRenderer(canvasRef.current);
     rendererRef.current = renderer;
+    setMotionAssignments(renderer.getMotionAssignments());
+    void renderer.loadBuiltinMotions().then(
+      () => setMotionAssignments(renderer.getMotionAssignments()),
+      () => setMotionAssignments(renderer.getMotionAssignments()),
+    );
 
     let raf = 0;
     const animate = () => {
@@ -358,15 +419,19 @@ export default function App() {
     rendererRef.current?.setAdjustments(adjustments);
   }, [adjustments]);
 
-  async function loadVrmFile(file: File): Promise<void> {
-    if (!rendererRef.current) return;
-
-    setStatus({ phase: 'working', key: 'loading', params: { fileName: file.name } });
+  function clearGeneratedPackage(): void {
     setValidation(null);
     setAtlasPreview(null);
     setPackageInfo(null);
     lastAtlasRef.current = null;
     lastPackageRef.current = null;
+  }
+
+  async function loadVrmFile(file: File): Promise<void> {
+    if (!rendererRef.current) return;
+
+    setStatus({ phase: 'working', key: 'loading', params: { fileName: file.name } });
+    clearGeneratedPackage();
 
     if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current);
     const url = URL.createObjectURL(file);
@@ -385,6 +450,7 @@ export default function App() {
     try {
       const info = await rendererRef.current.load(url);
       setLoadInfo(info);
+      setMotionAssignments(rendererRef.current.getMotionAssignments());
       setSelectedState('idle');
       setStatus({ phase: 'ready', key: 'loaded' });
     } catch (error) {
@@ -401,6 +467,55 @@ export default function App() {
     const file = fileList?.[0];
     if (!file) return;
     await loadVrmFile(file);
+  }
+
+  async function handleMotionFileChange(fileList: FileList | null): Promise<void> {
+    const file = fileList?.[0];
+    if (!file || !rendererRef.current) return;
+
+    setStatus({ phase: 'working', key: 'loadingMotion', params: { fileName: file.name } });
+    clearGeneratedPackage();
+
+    try {
+      await rendererRef.current.loadCustomMotion(selectedState, file);
+      setMotionAssignments(rendererRef.current.getMotionAssignments());
+      setStatus({ phase: 'ready', key: 'motionLoaded', params: { fileName: file.name } });
+    } catch (error) {
+      setMotionAssignments(rendererRef.current.getMotionAssignments());
+      setStatus({
+        phase: 'error',
+        key: 'motionLoadError',
+        params: { detail: error instanceof Error ? error.message : undefined },
+      });
+    }
+  }
+
+  function clearSelectedMotion(): void {
+    if (!rendererRef.current) return;
+    rendererRef.current.clearMotion(selectedState);
+    setMotionAssignments(rendererRef.current.getMotionAssignments());
+    clearGeneratedPackage();
+    setStatus({ phase: 'ready', key: 'motionLoaded', params: { fileName: t.motionSourceLabels.manual } });
+  }
+
+  async function assignBuiltinMotion(motionId: string): Promise<void> {
+    if (!rendererRef.current || !motionId) return;
+    const motion = builtinMotionOptions.find((option) => option.id === motionId);
+    setStatus({ phase: 'working', key: 'loadingMotion', params: { fileName: motion?.label } });
+    clearGeneratedPackage();
+
+    try {
+      const assignment = await rendererRef.current.assignBuiltinMotion(selectedState, motionId);
+      setMotionAssignments(rendererRef.current.getMotionAssignments());
+      setStatus({ phase: 'ready', key: 'motionLoaded', params: { fileName: assignment.label } });
+    } catch (error) {
+      setMotionAssignments(rendererRef.current.getMotionAssignments());
+      setStatus({
+        phase: 'error',
+        key: 'motionLoadError',
+        params: { detail: error instanceof Error ? error.message : undefined },
+      });
+    }
   }
 
   function updateAdjustment<K extends keyof RenderAdjustments>(key: K, value: number): void {
@@ -516,6 +631,54 @@ export default function App() {
               </button>
             ))}
           </div>
+          <section className="motion-editor" aria-label={t.motionTitle}>
+            <div className="motion-editor-header">
+              <h2>{t.motionTitle}</h2>
+              <div className="motion-state-chip">{t.stateLabels[selectedState]}</div>
+            </div>
+            <div className="motion-editor-body">
+              <div className="motion-status">
+                <span>{t.motionForState(t.stateLabels[selectedState])}</span>
+                <strong>{t.motionSourceLabels[selectedMotion.source]}</strong>
+                <small>{selectedMotion.fileName ?? selectedMotion.label}</small>
+                {selectedMotion.error ? <small className="motion-error">{selectedMotion.error}</small> : null}
+              </div>
+              <div className="motion-controls">
+                <label className="motion-select">
+                  {t.builtinMotion}
+                  <select
+                    value={selectedBuiltinMotionId}
+                    disabled={status.phase === 'working'}
+                    onChange={(event) => void assignBuiltinMotion(event.currentTarget.value)}
+                  >
+                    <option value="">{t.chooseBuiltinMotion}</option>
+                    {builtinMotionOptions.map((motion) => (
+                      <option key={motion.id} value={motion.id}>
+                        {motion.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="file-drop file-drop-compact">
+                  <input
+                    data-testid="vrma-file"
+                    type="file"
+                    accept=".vrma,model/gltf-binary,model/gltf+json,application/octet-stream"
+                    disabled={status.phase === 'working'}
+                    onChange={(event) => {
+                      void handleMotionFileChange(event.currentTarget.files);
+                      event.currentTarget.value = '';
+                    }}
+                  />
+                  <span>{t.chooseVrma}</span>
+                  <small>{t.motionLocalOnly}</small>
+                </label>
+                <button type="button" className="secondary" disabled={status.phase === 'working'} onClick={clearSelectedMotion}>
+                  {t.clearMotion}
+                </button>
+              </div>
+            </div>
+          </section>
         </section>
 
         <aside className="control-panel" aria-label={t.builderControlsAria}>

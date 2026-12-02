@@ -24,6 +24,7 @@ body {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -143,7 +144,7 @@ h2 {
 }
 
 .preview-area {
-  min-height: 640px;
+  min-height: 760px;
   padding: 18px;
 }
 
@@ -217,6 +218,47 @@ canvas {
   margin-top: 16px;
 }
 
+.motion-editor {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.motion-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.motion-state-chip {
+  min-width: 92px;
+  padding: 7px 10px;
+  border: 1px solid rgb(139 211 185 / 38%);
+  border-radius: 8px;
+  background: rgb(139 211 185 / 9%);
+  color: #8bd3b9;
+  font-size: 0.82rem;
+  font-weight: 820;
+  text-align: center;
+}
+
+.motion-editor-body {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.36fr) minmax(280px, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.motion-controls {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.2fr) minmax(190px, 0.9fr) minmax(150px, 0.62fr);
+  gap: 10px;
+  align-items: end;
+}
+
 .state-strip button,
 .primary,
 .secondary {
@@ -248,6 +290,12 @@ canvas {
   border-color: rgb(139 211 185 / 72%);
   background: #8bd3b9;
   color: #10221b;
+}
+
+.state-strip .is-active {
+  box-shadow:
+    0 0 0 2px rgb(139 211 185 / 20%),
+    inset 0 -2px 0 rgb(16 34 27 / 20%);
 }
 
 .primary,
@@ -286,6 +334,7 @@ label {
 }
 
 input,
+select,
 textarea {
   width: 100%;
   border: 1px solid rgb(255 255 255 / 12%);
@@ -296,6 +345,7 @@ textarea {
 }
 
 input:not([type="range"]),
+select,
 textarea {
   padding: 10px 11px;
 }
@@ -312,6 +362,11 @@ textarea {
   background: rgb(139 211 185 / 7%);
   cursor: pointer;
   text-align: center;
+}
+
+.file-drop-compact {
+  min-height: 74px;
+  padding: 10px;
 }
 
 .file-drop input {
@@ -331,6 +386,31 @@ textarea {
   color: #a9b7b0;
   font-size: 0.78rem;
   font-weight: 600;
+}
+
+.motion-status {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 8px;
+  background: rgb(0 0 0 / 18%);
+  color: #cfdad5;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.motion-status strong {
+  color: #8bd3b9;
+}
+
+.motion-status small {
+  color: #a9b7b0;
+  overflow-wrap: anywhere;
+}
+
+.motion-status .motion-error {
+  color: #ffd7d7;
 }
 
 .meta-grid {
@@ -457,5 +537,19 @@ textarea {
 
   .state-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .motion-editor-body,
+  .motion-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .motion-editor-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .motion-state-chip {
+    width: 100%;
   }
 }

@@ -1,0 +1,217 @@
+[
+  {
+    "id": "quaternius-uav2-a-tpose",
+    "label": "Quaternius UAL2 A TPose",
+    "fileName": "A_TPose.vrma"
+  },
+  {
+    "id": "quaternius-uav2-chest-open",
+    "label": "Quaternius UAL2 Chest Open",
+    "fileName": "Chest_Open.vrma"
+  },
+  {
+    "id": "quaternius-uav2-climbup-1m-rm",
+    "label": "Quaternius UAL2 ClimbUp 1m RM",
+    "fileName": "ClimbUp_1m_RM.vrma"
+  },
+  {
+    "id": "quaternius-uav2-consume",
+    "label": "Quaternius UAL2 Consume",
+    "fileName": "Consume.vrma"
+  },
+  {
+    "id": "quaternius-uav2-farm-harvest",
+    "label": "Quaternius UAL2 Farm Harvest",
+    "fileName": "Farm_Harvest.vrma"
+  },
+  {
+    "id": "quaternius-uav2-farm-plantseed",
+    "label": "Quaternius UAL2 Farm PlantSeed",
+    "fileName": "Farm_PlantSeed.vrma"
+  },
+  {
+    "id": "quaternius-uav2-farm-watering",
+    "label": "Quaternius UAL2 Farm Watering",
+    "fileName": "Farm_Watering.vrma"
+  },
+  {
+    "id": "quaternius-uav2-hit-knockback",
+    "label": "Quaternius UAL2 Hit Knockback",
+    "fileName": "Hit_Knockback.vrma"
+  },
+  {
+    "id": "quaternius-uav2-hit-knockback-rm",
+    "label": "Quaternius UAL2 Hit Knockback RM",
+    "fileName": "Hit_Knockback_RM.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-foldarms-loop",
+    "label": "Quaternius UAL2 Idle FoldArms Loop",
+    "fileName": "Idle_FoldArms_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-lantern-loop",
+    "label": "Quaternius UAL2 Idle Lantern Loop",
+    "fileName": "Idle_Lantern_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-no-loop",
+    "label": "Quaternius UAL2 Idle No Loop",
+    "fileName": "Idle_No_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-rail-call",
+    "label": "Quaternius UAL2 Idle Rail Call",
+    "fileName": "Idle_Rail_Call.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-rail-loop",
+    "label": "Quaternius UAL2 Idle Rail Loop",
+    "fileName": "Idle_Rail_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-shield-break",
+    "label": "Quaternius UAL2 Idle Shield Break",
+    "fileName": "Idle_Shield_Break.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-shield-loop",
+    "label": "Quaternius UAL2 Idle Shield Loop",
+    "fileName": "Idle_Shield_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-idle-talkingphone-loop",
+    "label": "Quaternius UAL2 Idle TalkingPhone Loop",
+    "fileName": "Idle_TalkingPhone_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-laytoidle",
+    "label": "Quaternius UAL2 LayToIdle",
+    "fileName": "LayToIdle.vrma"
+  },
+  {
+    "id": "quaternius-uav2-melee-hook",
+    "label": "Quaternius UAL2 Melee Hook",
+    "fileName": "Melee_Hook.vrma"
+  },
+  {
+    "id": "quaternius-uav2-melee-hook-rec",
+    "label": "Quaternius UAL2 Melee Hook Rec",
+    "fileName": "Melee_Hook_Rec.vrma"
+  },
+  {
+    "id": "quaternius-uav2-ninjajump-idle-loop",
+    "label": "Quaternius UAL2 NinjaJump Idle Loop",
+    "fileName": "NinjaJump_Idle_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-ninjajump-land",
+    "label": "Quaternius UAL2 NinjaJump Land",
+    "fileName": "NinjaJump_Land.vrma"
+  },
+  {
+    "id": "quaternius-uav2-ninjajump-start",
+    "label": "Quaternius UAL2 NinjaJump Start",
+    "fileName": "NinjaJump_Start.vrma"
+  },
+  {
+    "id": "quaternius-uav2-overhandthrow",
+    "label": "Quaternius UAL2 OverhandThrow",
+    "fileName": "OverhandThrow.vrma"
+  },
+  {
+    "id": "quaternius-uav2-shield-dash-rm",
+    "label": "Quaternius UAL2 Shield Dash RM",
+    "fileName": "Shield_Dash_RM.vrma"
+  },
+  {
+    "id": "quaternius-uav2-shield-oneshot",
+    "label": "Quaternius UAL2 Shield OneShot",
+    "fileName": "Shield_OneShot.vrma"
+  },
+  {
+    "id": "quaternius-uav2-slide-exit",
+    "label": "Quaternius UAL2 Slide Exit",
+    "fileName": "Slide_Exit.vrma"
+  },
+  {
+    "id": "quaternius-uav2-slide-loop",
+    "label": "Quaternius UAL2 Slide Loop",
+    "fileName": "Slide_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-slide-start",
+    "label": "Quaternius UAL2 Slide Start",
+    "fileName": "Slide_Start.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-block",
+    "label": "Quaternius UAL2 Sword Block",
+    "fileName": "Sword_Block.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-dash-rm",
+    "label": "Quaternius UAL2 Sword Dash RM",
+    "fileName": "Sword_Dash_RM.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-regular-a",
+    "label": "Quaternius UAL2 Sword Regular A",
+    "fileName": "Sword_Regular_A.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-regular-a-rec",
+    "label": "Quaternius UAL2 Sword Regular A Rec",
+    "fileName": "Sword_Regular_A_Rec.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-regular-b",
+    "label": "Quaternius UAL2 Sword Regular B",
+    "fileName": "Sword_Regular_B.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-regular-b-rec",
+    "label": "Quaternius UAL2 Sword Regular B Rec",
+    "fileName": "Sword_Regular_B_Rec.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-regular-c",
+    "label": "Quaternius UAL2 Sword Regular C",
+    "fileName": "Sword_Regular_C.vrma"
+  },
+  {
+    "id": "quaternius-uav2-sword-regular-combo",
+    "label": "Quaternius UAL2 Sword Regular Combo",
+    "fileName": "Sword_Regular_Combo.vrma"
+  },
+  {
+    "id": "quaternius-uav2-treechopping-loop",
+    "label": "Quaternius UAL2 TreeChopping Loop",
+    "fileName": "TreeChopping_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-walk-carry-loop",
+    "label": "Quaternius UAL2 Walk Carry Loop",
+    "fileName": "Walk_Carry_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-yes",
+    "label": "Quaternius UAL2 Yes",
+    "fileName": "Yes.vrma"
+  },
+  {
+    "id": "quaternius-uav2-zombie-idle-loop",
+    "label": "Quaternius UAL2 Zombie Idle Loop",
+    "fileName": "Zombie_Idle_Loop.vrma"
+  },
+  {
+    "id": "quaternius-uav2-zombie-scratch",
+    "label": "Quaternius UAL2 Zombie Scratch",
+    "fileName": "Zombie_Scratch.vrma"
+  },
+  {
+    "id": "quaternius-uav2-zombie-walk-fwd-loop",
+    "label": "Quaternius UAL2 Zombie Walk Fwd Loop",
+    "fileName": "Zombie_Walk_Fwd_Loop.vrma"
+  }
+]
